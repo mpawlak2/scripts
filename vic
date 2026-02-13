@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+SCRIPT_NAME="${1:?Usage: vic <script-name>}"
+DIR="$HOME/.local/scripts"
+tmux new-window -c "$DIR" "vim \"$SCRIPT_NAME\""
+tmux split-window -v -c "$DIR" "claude"
