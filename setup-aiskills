@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILLS_DIR="${SCRIPT_DIR}/skills"
+TARGETS=("$HOME/.claude/skills" "$HOME/.agents/skills")
+
+if [[ ! -d "$SKILLS_DIR" ]]; then
+  echo "Skills directory not found: $SKILLS_DIR" >&2
+  exit 1
+fi
+
+for target in "${TARGETS[@]}"; do
+  mkdir -p "$target"
+done
+
+shopt -s nullglob
+skill_dirs=("$SKILLS_DIR"/*)
+shopt -u nullglob
+
+if [[ ${#skill_dirs[@]} -eq 0 ]]; then
+  echo "No skills found in $SKILLS_DIR"
+  exit 0
+fi
+
+linked=0
+for skill_dir in "${skill_dirs[@]}"; do
+  [[ -d "$skill_dir" ]] || continue
+
+  skill_name="$(basename "$skill_dir")"
+
+  for target in "${TARGETS[@]}"; do
+    dest="$target/$skill_name"
+
+    if [[ -L "$dest" ]]; then
+      ln -sfn "$skill_dir" "$dest"
+      continue
+    fi
+
+    if [[ -e "$dest" && ! -d "$dest" ]]; then
+      echo "Skipping $dest (exists and is not a directory or symlink)"
+      continue
+    fi
+
+    if [[ -d "$dest" ]]; then
+      # Handle legacy layout(s): directory with only known symlink entries.
+      shopt -s nullglob dotglob
+      legacy_entries=("$dest"/*)
+      shopt -u nullglob dotglob
+
+      can_replace=1
+      for legacy_entry in "${legacy_entries[@]}"; do
+        legacy_name="$(basename "$legacy_entry")"
+        if [[ "$legacy_name" == "SKILL.md" && -L "$legacy_entry" ]]; then
+          continue
+        fi
+        if [[ "$legacy_name" == "$skill_name" && -L "$legacy_entry" ]]; then
+          continue
+        fi
+        can_replace=0
+        break
+      done
+
+      if [[ $can_replace -eq 1 ]]; then
+        rm -rf "$dest"
+      else
+        echo "Skipping $dest (directory already exists with content)"
+        continue
+      fi
+    fi
+
+    ln -s "$skill_dir" "$dest"
+  done
+
+  linked=$((linked + 1))
+done
+
+echo "Linked $linked skill(s) to:"
+for target in "${TARGETS[@]}"; do
+  echo "  - $target"
+done
