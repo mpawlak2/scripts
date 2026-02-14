@@ -1,0 +1,8 @@
+#!/bin/sh
+
+if [ -z "$1" ]; then
+  echo "Usage: auth-github <account>" >&2
+  exit 1
+fi
+
+ssh-add -t 8h "$HOME/.ssh/github_$1"

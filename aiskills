@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+DIR="$HOME/.local/scripts/skills"
+TARGET="$HOME/.agents/skills"
+mkdir -p "$DIR" "$TARGET"
+
+if [ -z "$1" ]; then
+  ls "$DIR"
+  exit 0
+fi
+
+SKILL_NAME="$1"
+mkdir -p "$DIR/$SKILL_NAME" "$TARGET/$SKILL_NAME"
+touch "$DIR/$SKILL_NAME/SKILL.md"
+ln -sf "$DIR/$SKILL_NAME/SKILL.md" "$TARGET/$SKILL_NAME/SKILL.md"
+tmux new-window -n "$SKILL_NAME" -c "$DIR/$SKILL_NAME" "vim SKILL.md"
+tmux split-window -v -t "$SKILL_NAME" -c "$DIR/$SKILL_NAME" "claude"
