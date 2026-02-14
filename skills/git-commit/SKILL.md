@@ -1,6 +1,6 @@
 ---
-name: Git Commit
-description: Generates storytelling-focused Conventional Commits messages, then commits and pushes changes. Use when the user says "commit", "git commit", or asks to commit changes, wants to create a commit, or when work is complete and ready to commit.
+name: git-commit
+description: Generates storytelling-focused Conventional Commits messages and commits changes locally. Use when the user says "commit", "git commit", or asks to commit changes, wants to create a commit, or when work is complete and ready to commit.
 allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git branch:*), Bash(git log:*), AskUserQuestion
 ---
 
@@ -15,12 +15,13 @@ Activate this skill when:
 - The user says "commit this" or "let's commit"
 - The user asks to create a commit message
 - Work is complete and ready to commit
-- The user mentions committing or pushing changes
+- The user mentions committing changes
 
 ## Critical Rules
 
 **IMPORTANT: NEVER EVER ADD CO-AUTHOR TO THE GIT COMMIT MESSAGE**
 **NEVER mention Claude Code in commit messages**
+**NEVER push changes — all actions must remain local only. Do NOT run `git push` under any circumstances.**
 
 ## Workflow
 
@@ -99,17 +100,19 @@ Problem solved:
 - **perf**: performance improvements
 - **ci**: continuous integration changes
 
-### 5. Execute Commit and Push (Requires Confirmation)
+### 5. Execute Commit (Requires Confirmation)
 
 **IMPORTANT: Do not use `git add -A` or `git add .`**
 Commit only the files that are already staged and understood.
 
-**CRITICAL: The user MUST confirm before executing `git commit` or `git push`.**
-These commands are intentionally NOT in the allowed-tools list, so the user will be prompted for approval.
+**CRITICAL: The user MUST confirm before executing `git commit`.**
+This command is intentionally NOT in the allowed-tools list, so the user will be prompted for approval.
+
+**NEVER run `git push`. All changes stay local.**
 
 After receiving the user's approval of the commit message:
 
-1. **Commit with heredoc** (for multi-line messages):
+**Commit with heredoc** (for multi-line messages):
 ```bash
 git commit -m "$(cat <<'EOF'
 type(scope): subject line
@@ -124,11 +127,6 @@ Problem solved:
 [problem description]
 EOF
 )"
-```
-
-2. **Push**:
-```bash
-git push
 ```
 
 ## Storytelling Emphasis
@@ -206,3 +204,4 @@ Future validation changes only need to be made in one place.
 - **Be specific** in technical summaries
 - **Think about the reader** - someone debugging this code in 6 months
 - **No co-authors** - Never add "Co-Authored-By" or mention Claude Code
+- **Never push** - All changes stay local, never run `git push`
